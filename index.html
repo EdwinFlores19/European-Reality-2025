@@ -1,0 +1,957 @@
+import React, { useState, useEffect } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, ScatterChart, Scatter } from 'recharts';
+import { Search, Filter, Map, TrendingUp, Euro, Home, Globe, ChevronDown, ChevronRight, Moon, Sun, Download, Info } from 'lucide-react';
+
+// Datos ficticios detallados de países europeos
+const countriesData = {
+  'DE': {
+    name: 'Alemania',
+    flag: '🇩🇪',
+    region: 'Central',
+    annualSalaryGross: 52000,
+    annualSalaryPPP: 49200,
+    monthlyCostOfLiving: 2100,
+    salaryToCostRatio: 2.07,
+    inflation: 2.3,
+    exchangeRate: 1.0,
+    population: 83200000,
+    cities: {
+      'Berlin': { salary: 3900, cost: 2200, population: 3700000 },
+      'Munich': { salary: 4300, cost: 2600, population: 1500000 },
+      'Hamburg': { salary: 3800, cost: 2100, population: 1900000 }
+    },
+    costBreakdown: {
+      housing: 800,
+      food: 400,
+      transport: 300,
+      utilities: 250,
+      leisure: 350
+    }
+  },
+  'FR': {
+    name: 'Francia',
+    flag: '🇫🇷',
+    region: 'Oeste',
+    annualSalaryGross: 45000,
+    annualSalaryPPP: 42500,
+    monthlyCostOfLiving: 2000,
+    salaryToCostRatio: 1.88,
+    inflation: 2.8,
+    exchangeRate: 1.0,
+    population: 68000000,
+    cities: {
+      'Paris': { salary: 4100, cost: 2800, population: 2200000 },
+      'Lyon': { salary: 3400, cost: 1800, population: 520000 },
+      'Marseille': { salary: 3200, cost: 1700, population: 870000 }
+    },
+    costBreakdown: {
+      housing: 900,
+      food: 450,
+      transport: 280,
+      utilities: 220,
+      leisure: 350
+    }
+  },
+  'ES': {
+    name: 'España',
+    flag: '🇪🇸',
+    region: 'Sur',
+    annualSalaryGross: 28000,
+    annualSalaryPPP: 32000,
+    monthlyCostOfLiving: 1400,
+    salaryToCostRatio: 1.67,
+    inflation: 3.2,
+    exchangeRate: 1.0,
+    population: 47400000,
+    cities: {
+      'Madrid': { salary: 2800, cost: 1600, population: 3200000 },
+      'Barcelona': { salary: 2700, cost: 1550, population: 1600000 },
+      'Valencia': { salary: 2200, cost: 1200, population: 800000 }
+    },
+    costBreakdown: {
+      housing: 600,
+      food: 350,
+      transport: 200,
+      utilities: 150,
+      leisure: 200
+    }
+  },
+  'IT': {
+    name: 'Italia',
+    flag: '🇮🇹',
+    region: 'Sur',
+    annualSalaryGross: 31000,
+    annualSalaryPPP: 33500,
+    monthlyCostOfLiving: 1600,
+    salaryToCostRatio: 1.61,
+    inflation: 2.9,
+    exchangeRate: 1.0,
+    population: 59100000,
+    cities: {
+      'Rome': { salary: 2900, cost: 1800, population: 2870000 },
+      'Milan': { salary: 3200, cost: 2000, population: 1400000 },
+      'Naples': { salary: 2400, cost: 1300, population: 970000 }
+    },
+    costBreakdown: {
+      housing: 700,
+      food: 380,
+      transport: 220,
+      utilities: 180,
+      leisure: 220
+    }
+  },
+  'NL': {
+    name: 'Países Bajos',
+    flag: '🇳🇱',
+    region: 'Oeste',
+    annualSalaryGross: 58000,
+    annualSalaryPPP: 52000,
+    monthlyCostOfLiving: 2300,
+    salaryToCostRatio: 2.10,
+    inflation: 2.1,
+    exchangeRate: 1.0,
+    population: 17400000,
+    cities: {
+      'Amsterdam': { salary: 5200, cost: 2800, population: 870000 },
+      'Rotterdam': { salary: 4600, cost: 2200, population: 650000 },
+      'The Hague': { salary: 4800, cost: 2400, population: 540000 }
+    },
+    costBreakdown: {
+      housing: 1100,
+      food: 450,
+      transport: 320,
+      utilities: 280,
+      leisure: 350
+    }
+  },
+  'SE': {
+    name: 'Suecia',
+    flag: '🇸🇪',
+    region: 'Norte',
+    annualSalaryGross: 48000,
+    annualSalaryPPP: 44000,
+    monthlyCostOfLiving: 2200,
+    salaryToCostRatio: 1.82,
+    inflation: 1.8,
+    exchangeRate: 0.09,
+    population: 10400000,
+    cities: {
+      'Stockholm': { salary: 4200, cost: 2500, population: 980000 },
+      'Gothenburg': { salary: 3800, cost: 2100, population: 580000 },
+      'Malmö': { salary: 3600, cost: 1900, population: 350000 }
+    },
+    costBreakdown: {
+      housing: 1000,
+      food: 500,
+      transport: 350,
+      utilities: 250,
+      leisure: 400
+    }
+  },
+  'PL': {
+    name: 'Polonia',
+    flag: '🇵🇱',
+    region: 'Este',
+    annualSalaryGross: 18000,
+    annualSalaryPPP: 28000,
+    monthlyCostOfLiving: 1100,
+    salaryToCostRatio: 1.36,
+    inflation: 4.2,
+    exchangeRate: 0.22,
+    population: 38000000,
+    cities: {
+      'Warsaw': { salary: 2200, cost: 1400, population: 1790000 },
+      'Krakow': { salary: 1900, cost: 1100, population: 780000 },
+      'Gdansk': { salary: 1800, cost: 1000, population: 470000 }
+    },
+    costBreakdown: {
+      housing: 450,
+      food: 300,
+      transport: 150,
+      utilities: 120,
+      leisure: 180
+    }
+  },
+  'NO': {
+    name: 'Noruega',
+    flag: '🇳🇴',
+    region: 'Norte',
+    annualSalaryGross: 72000,
+    annualSalaryPPP: 56000,
+    monthlyCostOfLiving: 3200,
+    salaryToCostRatio: 1.88,
+    inflation: 2.0,
+    exchangeRate: 0.09,
+    population: 5400000,
+    cities: {
+      'Oslo': { salary: 6500, cost: 3800, population: 700000 },
+      'Bergen': { salary: 5800, cost: 3200, population: 290000 },
+      'Trondheim': { salary: 5500, cost: 2900, population: 210000 }
+    },
+    costBreakdown: {
+      housing: 1500,
+      food: 700,
+      transport: 400,
+      utilities: 350,
+      leisure: 550
+    }
+  }
+};
+
+const EuropeanEconomicDashboard = () => {
+  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [view, setView] = useState('dashboard');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [regionFilter, setRegionFilter] = useState('all');
+  const [darkMode, setDarkMode] = useState(false);
+  const [compareCountries, setCompareCountries] = useState([]);
+  const [sortBy, setSortBy] = useState('salaryToCostRatio');
+  const [showTooltip, setShowTooltip] = useState(null);
+
+  const countries = Object.entries(countriesData).map(([code, data]) => ({
+    code,
+    ...data
+  }));
+
+  const filteredCountries = countries.filter(country => {
+    const matchesSearch = country.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRegion = regionFilter === 'all' || country.region === regionFilter;
+    return matchesSearch && matchesRegion;
+  }).sort((a, b) => {
+    switch(sortBy) {
+      case 'salaryToCostRatio':
+        return b.salaryToCostRatio - a.salaryToCostRatio;
+      case 'salary':
+        return b.annualSalaryGross - a.annualSalaryGross;
+      case 'cost':
+        return a.monthlyCostOfLiving - b.monthlyCostOfLiving;
+      case 'name':
+        return a.name.localeCompare(b.name);
+      default:
+        return 0;
+    }
+  });
+
+  const toggleCompareCountry = (countryCode) => {
+    if (compareCountries.includes(countryCode)) {
+      setCompareCountries(compareCountries.filter(c => c !== countryCode));
+    } else if (compareCountries.length < 5) {
+      setCompareCountries([...compareCountries, countryCode]);
+    }
+  };
+
+  const getRatioColor = (ratio) => {
+    if (ratio >= 2.0) return '#22c55e';
+    if (ratio >= 1.5) return '#f59e0b';
+    return '#ef4444';
+  };
+
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className={`p-3 rounded-lg shadow-lg ${darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'} border`}>
+          <p className="font-semibold">{label}</p>
+          {payload.map((entry, index) => (
+            <p key={index} style={{ color: entry.color }}>
+              {entry.name}: {typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value}
+              {entry.name.includes('Salario') && ' €'}
+              {entry.name.includes('Costo') && ' €/mes'}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const Dashboard = () => (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="text-center space-y-4">
+        <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          Dashboard Económico de Europa 2026
+        </h1>
+        <p className={`text-lg ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+          Análisis completo de salarios, costo de vida y poder adquisitivo
+        </p>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-center justify-center">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Buscar país..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={`pl-10 pr-4 py-2 rounded-lg border ${
+              darkMode ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+            } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+          />
+        </div>
+        <select
+          value={regionFilter}
+          onChange={(e) => setRegionFilter(e.target.value)}
+          className={`px-4 py-2 rounded-lg border ${
+            darkMode ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+          } focus:ring-2 focus:ring-blue-500`}
+        >
+          <option value="all">Todas las regiones</option>
+          <option value="Norte">Norte</option>
+          <option value="Sur">Sur</option>
+          <option value="Este">Este</option>
+          <option value="Oeste">Oeste</option>
+          <option value="Central">Central</option>
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className={`px-4 py-2 rounded-lg border ${
+            darkMode ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300'
+          } focus:ring-2 focus:ring-blue-500`}
+        >
+          <option value="salaryToCostRatio">Ratio Salario/Costo</option>
+          <option value="salary">Salario</option>
+          <option value="cost">Costo de Vida</option>
+          <option value="name">Nombre</option>
+        </select>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-green-500`}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                Mejor Poder Adquisitivo
+              </p>
+              <p className="text-2xl font-bold text-green-500">
+                {filteredCountries[0]?.name} {filteredCountries[0]?.flag}
+              </p>
+            </div>
+            <TrendingUp className="w-8 h-8 text-green-500" />
+          </div>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-blue-500`}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                Salario Promedio
+              </p>
+              <p className="text-2xl font-bold text-blue-500">
+                €{Math.round(countries.reduce((acc, c) => acc + c.annualSalaryGross, 0) / countries.length).toLocaleString()}
+              </p>
+            </div>
+            <Euro className="w-8 h-8 text-blue-500" />
+          </div>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-purple-500`}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                Países Analizados
+              </p>
+              <p className="text-2xl font-bold text-purple-500">
+                {countries.length}
+              </p>
+            </div>
+            <Globe className="w-8 h-8 text-purple-500" />
+          </div>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-orange-500`}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                Inflación Promedio
+              </p>
+              <p className="text-2xl font-bold text-orange-500">
+                {(countries.reduce((acc, c) => acc + c.inflation, 0) / countries.length).toFixed(1)}%
+              </p>
+            </div>
+            <TrendingUp className="w-8 h-8 text-orange-500" />
+          </div>
+        </div>
+      </div>
+
+      {/* Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <h3 className="text-xl font-bold mb-4">Salario vs Costo de Vida</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={filteredCountries.slice(0, 8)}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="code" />
+              <YAxis />
+              <Tooltip content={<CustomTooltip />} />
+              <Bar dataKey="annualSalaryGross" fill="#3b82f6" name="Salario Anual (€)" />
+              <Bar dataKey="monthlyCostOfLiving" fill="#ef4444" name="Costo de Vida Mensual (€)" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <h3 className="text-xl font-bold mb-4">Ranking de Poder Adquisitivo</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={filteredCountries.slice(0, 8)} layout="horizontal">
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis type="number" />
+              <YAxis dataKey="code" type="category" />
+              <Tooltip content={<CustomTooltip />} />
+              <Bar 
+                dataKey="salaryToCostRatio" 
+                fill="#22c55e" 
+                name="Ratio Salario/Costo"
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Country Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredCountries.map(country => (
+          <div
+            key={country.code}
+            className={`p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer border ${
+              darkMode ? 'bg-gray-800 hover:bg-gray-750 border-gray-700' : 'bg-white hover:bg-gray-50 border-gray-200'
+            } ${compareCountries.includes(country.code) ? 'ring-2 ring-blue-500' : ''}`}
+            onClick={() => {
+              setSelectedCountry(country);
+              setView('country');
+            }}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <span className="text-2xl">{country.flag}</span>
+                <div>
+                  <h3 className="text-lg font-bold">{country.name}</h3>
+                  <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                    {country.region}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleCompareCountry(country.code);
+                }}
+                className={`px-3 py-1 rounded text-xs font-medium ${
+                  compareCountries.includes(country.code)
+                    ? 'bg-blue-500 text-white'
+                    : darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-200 text-gray-700'
+                }`}
+              >
+                {compareCountries.includes(country.code) ? 'En comparación' : 'Comparar'}
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Salario anual:
+                </span>
+                <span className="font-semibold">€{country.annualSalaryGross.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Costo de vida:
+                </span>
+                <span className="font-semibold">€{country.monthlyCostOfLiving.toLocaleString()}/mes</span>
+              </div>
+              <div className="flex justify-between">
+                <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Poder adquisitivo:
+                </span>
+                <span 
+                  className="font-bold"
+                  style={{ color: getRatioColor(country.salaryToCostRatio) }}
+                >
+                  {country.salaryToCostRatio.toFixed(2)}x
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="h-2 rounded-full transition-all duration-500"
+                  style={{
+                    width: `${Math.min((country.salaryToCostRatio / 2.5) * 100, 100)}%`,
+                    backgroundColor: getRatioColor(country.salaryToCostRatio)
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Comparison Section */}
+      {compareCountries.length > 0 && (
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold">Comparación de Países</h3>
+            <button
+              onClick={() => setView('compare')}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              Ver Comparación Detallada
+            </button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {compareCountries.slice(0, 4).map(countryCode => {
+              const country = countriesData[countryCode];
+              return (
+                <div key={countryCode} className={`p-4 rounded-lg ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
+                  <div className="text-center">
+                    <span className="text-2xl">{country.flag}</span>
+                    <p className="font-semibold text-sm mt-1">{country.name}</p>
+                    <p className="text-xs text-green-500 font-bold mt-2">
+                      {country.salaryToCostRatio.toFixed(2)}x
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const CountryView = ({ country }) => (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => {
+            setView('dashboard');
+            setSelectedCountry(null);
+          }}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+            darkMode ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-800'
+          } hover:opacity-80 transition-opacity`}
+        >
+          <ChevronRight className="w-4 h-4 rotate-180" />
+          <span>Volver al Dashboard</span>
+        </button>
+        <div className="flex items-center space-x-4">
+          <span className="text-3xl">{country.flag}</span>
+          <h1 className="text-3xl font-bold">{country.name}</h1>
+        </div>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-blue-500`}>
+          <h3 className="text-sm font-medium text-blue-500 mb-2">Salario Bruto Anual</h3>
+          <p className="text-2xl font-bold">€{country.annualSalaryGross.toLocaleString()}</p>
+          <p className="text-sm text-gray-500 mt-1">PPP: €{country.annualSalaryPPP.toLocaleString()}</p>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-red-500`}>
+          <h3 className="text-sm font-medium text-red-500 mb-2">Costo de Vida Mensual</h3>
+          <p className="text-2xl font-bold">€{country.monthlyCostOfLiving.toLocaleString()}</p>
+          <p className="text-sm text-gray-500 mt-1">Anual: €{(country.monthlyCostOfLiving * 12).toLocaleString()}</p>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-green-500`}>
+          <h3 className="text-sm font-medium text-green-500 mb-2">Poder Adquisitivo</h3>
+          <p className="text-2xl font-bold" style={{ color: getRatioColor(country.salaryToCostRatio) }}>
+            {country.salaryToCostRatio.toFixed(2)}x
+          </p>
+          <p className="text-sm text-gray-500 mt-1">Ratio Salario/Costo</p>
+        </div>
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'} border-l-4 border-orange-500`}>
+          <h3 className="text-sm font-medium text-orange-500 mb-2">Inflación</h3>
+          <p className="text-2xl font-bold">{country.inflation}%</p>
+          <p className="text-sm text-gray-500 mt-1">Población: {country.population.toLocaleString()}</p>
+        </div>
+      </div>
+
+      {/* Cost Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <h3 className="text-xl font-bold mb-4">Desglose de Costos</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={Object.entries(country.costBreakdown).map(([key, value]) => ({
+                  name: key === 'housing' ? 'Vivienda' : 
+                        key === 'food' ? 'Alimentación' :
+                        key === 'transport' ? 'Transporte' :
+                        key === 'utilities' ? 'Servicios' : 'Ocio',
+                  value,
+                  percentage: ((value / country.monthlyCostOfLiving) * 100).toFixed(1)
+                }))}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={({ name, percentage }) => `${name} ${percentage}%`}
+                outerRadius={80}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {Object.entries(country.costBreakdown).map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={['#3b82f6', '#ef4444', '#f59e0b', '#10b981', '#8b5cf6'][index]} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <h3 className="text-xl font-bold mb-4">Análisis de Ciudades Principales</h3>
+          <div className="space-y-4">
+            {Object.entries(country.cities).map(([city, data]) => (
+              <div key={city} className={`p-4 rounded-lg ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <div className="flex justify-between items-center mb-2">
+                  <h4 className="font-semibold text-lg">{city}</h4>
+                  <span className="text-sm text-gray-500">
+                    {data.population.toLocaleString()} hab.
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-500">Salario:</span>
+                    <p className="font-semibold">€{data.salary.toLocaleString()}/mes</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Costo:</span>
+                    <p className="font-semibold">€{data.cost.toLocaleString()}/mes</p>
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className="h-2 rounded-full"
+                      style={{
+                        width: `${Math.min((data.salary / data.cost / 2.5) * 100, 100)}%`,
+                        backgroundColor: getRatioColor(data.salary / data.cost)
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Ratio: {(data.salary / data.cost).toFixed(2)}x
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* City Comparison Chart */}
+      <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+        <h3 className="text-xl font-bold mb-4">Comparación entre Ciudades</h3>
+        <ResponsiveContainer width="100%" height={400}>
+          <BarChart data={Object.entries(country.cities).map(([city, data]) => ({
+            city,
+            salary: data.salary,
+            cost: data.cost,
+            ratio: data.salary / data.cost
+          }))}>
+            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <XAxis dataKey="city" />
+            <YAxis />
+            <Tooltip content={<CustomTooltip />} />
+            <Bar dataKey="salary" fill="#3b82f6" name="Salario Mensual (€)" />
+            <Bar dataKey="cost" fill="#ef4444" name="Costo de Vida (€)" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Economic Insights */}
+      <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+        <h3 className="text-xl font-bold mb-4">Análisis Económico</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h4 className="font-semibold mb-2 text-green-600">Fortalezas</h4>
+            <ul className="space-y-1 text-sm">
+              {country.salaryToCostRatio > 2.0 && (
+                <li>• Excelente poder adquisitivo</li>
+              )}
+              {country.inflation < 3.0 && (
+                <li>• Inflación controlada</li>
+              )}
+              {country.annualSalaryGross > 40000 && (
+                <li>• Salarios competitivos</li>
+              )}
+              <li>• Mercado laboral estable</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-2 text-red-600">Desafíos</h4>
+            <ul className="space-y-1 text-sm">
+              {country.monthlyCostOfLiving > 2000 && (
+                <li>• Alto costo de vida</li>
+              )}
+              {country.inflation > 3.0 && (
+                <li>• Presión inflacionaria</li>
+              )}
+              {country.salaryToCostRatio < 1.5 && (
+                <li>• Limitado poder adquisitivo</li>
+              )}
+              <li>• Variación regional significativa</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const CompareView = () => {
+    const compareData = compareCountries.map(code => ({
+      code,
+      ...countriesData[code]
+    }));
+
+    return (
+      <div className="space-y-8">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => setView('dashboard')}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+              darkMode ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-800'
+            } hover:opacity-80 transition-opacity`}
+          >
+            <ChevronRight className="w-4 h-4 rotate-180" />
+            <span>Volver al Dashboard</span>
+          </button>
+          <div className="flex items-center space-x-2">
+            <h1 className="text-3xl font-bold">Comparación de Países</h1>
+            <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+              <Download className="w-4 h-4 inline mr-2" />
+              Exportar PDF
+            </button>
+          </div>
+        </div>
+
+        {/* Comparison Table */}
+        <div className={`overflow-x-auto rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <table className="w-full">
+            <thead className={`${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+              <tr>
+                <th className="text-left p-4 font-semibold">País</th>
+                <th className="text-left p-4 font-semibold">Salario Bruto</th>
+                <th className="text-left p-4 font-semibold">Salario PPP</th>
+                <th className="text-left p-4 font-semibold">Costo de Vida</th>
+                <th className="text-left p-4 font-semibold">Ratio S/C</th>
+                <th className="text-left p-4 font-semibold">Inflación</th>
+                <th className="text-left p-4 font-semibold">Región</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareData.map((country, index) => (
+                <tr key={country.code} className={`border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+                  <td className="p-4">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-2xl">{country.flag}</span>
+                      <span className="font-semibold">{country.name}</span>
+                    </div>
+                  </td>
+                  <td className="p-4 font-semibold">€{country.annualSalaryGross.toLocaleString()}</td>
+                  <td className="p-4">€{country.annualSalaryPPP.toLocaleString()}</td>
+                  <td className="p-4">€{country.monthlyCostOfLiving.toLocaleString()}/mes</td>
+                  <td className="p-4">
+                    <span 
+                      className="font-bold"
+                      style={{ color: getRatioColor(country.salaryToCostRatio) }}
+                    >
+                      {country.salaryToCostRatio.toFixed(2)}x
+                    </span>
+                  </td>
+                  <td className="p-4">{country.inflation}%</td>
+                  <td className="p-4">{country.region}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Comparison Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+            <h3 className="text-xl font-bold mb-4">Comparación de Salarios</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={compareData}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                <XAxis dataKey="code" />
+                <YAxis />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="annualSalaryGross" fill="#3b82f6" name="Salario Bruto (€)" />
+                <Bar dataKey="annualSalaryPPP" fill="#10b981" name="Salario PPP (€)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+            <h3 className="text-xl font-bold mb-4">Poder Adquisitivo</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <ScatterChart data={compareData}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                <XAxis 
+                  dataKey="monthlyCostOfLiving" 
+                  name="Costo de Vida"
+                  unit="€"
+                />
+                <YAxis 
+                  dataKey="annualSalaryGross" 
+                  name="Salario"
+                  unit="€"
+                />
+                <Tooltip 
+                  cursor={{ strokeDasharray: '3 3' }}
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      const data = payload[0].payload;
+                      return (
+                        <div className={`p-3 rounded-lg shadow-lg ${darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'} border`}>
+                          <p className="font-semibold">{data.flag} {data.name}</p>
+                          <p>Salario: €{data.annualSalaryGross.toLocaleString()}</p>
+                          <p>Costo: €{data.monthlyCostOfLiving.toLocaleString()}/mes</p>
+                          <p>Ratio: {data.salaryToCostRatio.toFixed(2)}x</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Scatter dataKey="annualSalaryGross" fill="#8b5cf6" />
+              </ScatterChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Detailed Comparison */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {compareData.map(country => (
+            <div key={country.code} className={`p-6 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+              <div className="flex items-center space-x-3 mb-4">
+                <span className="text-3xl">{country.flag}</span>
+                <h3 className="text-xl font-bold">{country.name}</h3>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-500">Salario Mensual:</span>
+                    <p className="font-semibold">€{Math.round(country.annualSalaryGross / 12).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Costo Mensual:</span>
+                    <p className="font-semibold">€{country.monthlyCostOfLiving.toLocaleString()}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-sm">Desglose de Costos:</h4>
+                  {Object.entries(country.costBreakdown).map(([key, value]) => (
+                    <div key={key} className="flex justify-between text-xs">
+                      <span className="text-gray-500">
+                        {key === 'housing' ? 'Vivienda' : 
+                         key === 'food' ? 'Alimentación' :
+                         key === 'transport' ? 'Transporte' :
+                         key === 'utilities' ? 'Servicios' : 'Ocio'}:
+                      </span>
+                      <span>€{value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-4 border-t">
+                  <div className="flex justify-between items-center">
+                    <span className="font-semibold">Poder Adquisitivo:</span>
+                    <span 
+                      className="font-bold text-lg"
+                      style={{ color: getRatioColor(country.salaryToCostRatio) }}
+                    >
+                      {country.salaryToCostRatio.toFixed(2)}x
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`min-h-screen transition-colors duration-300 ${
+      darkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'
+    }`}>
+      {/* Navigation */}
+      <nav className={`sticky top-0 z-50 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b shadow-sm`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Globe className="w-8 h-8 text-blue-500" />
+                <span className="text-xl font-bold">EuroEcon 2026</span>
+              </div>
+              <div className="hidden md:flex space-x-4">
+                <button
+                  onClick={() => setView('dashboard')}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    view === 'dashboard' 
+                      ? 'bg-blue-500 text-white' 
+                      : darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  <Home className="w-4 h-4 inline mr-1" />
+                  Dashboard
+                </button>
+                {compareCountries.length > 0 && (
+                  <button
+                    onClick={() => setView('compare')}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      view === 'compare' 
+                        ? 'bg-blue-500 text-white' 
+                        : darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    Comparar ({compareCountries.length})
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => setDarkMode(!darkMode)}
+                className={`p-2 rounded-lg transition-colors ${
+                  darkMode ? 'bg-gray-700 text-yellow-400' : 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {view === 'dashboard' && <Dashboard />}
+        {view === 'country' && selectedCountry && <CountryView country={selectedCountry} />}
+        {view === 'compare' && compareCountries.length > 0 && <CompareView />}
+      </main>
+
+      {/* Footer */}
+      <footer className={`${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-t mt-16`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              Dashboard Económico de Europa 2026 • Datos actualizados • 
+              <span className="inline-flex items-center ml-2">
+                <Info className="w-4 h-4 mr-1" />
+                Fuentes: Eurostat, OCDE, World Bank
+              </span>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
